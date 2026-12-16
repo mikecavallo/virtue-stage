@@ -154,6 +154,7 @@ async function generateDalle3(inputPath, prompt, outputPath) {
   fs.writeFileSync(outputPath, buf);
 }
 
-app.listen(PORT, () => {
+// Bind to localhost only: /api/generate is unauthenticated and spends paid API credits.
+app.listen(PORT, '127.0.0.1', () => {
   console.log(`\n🏠 VirtueStage Model Tester running at http://localhost:${PORT}\n`);
 });

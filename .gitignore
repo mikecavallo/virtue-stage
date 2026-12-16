@@ -8,4 +8,10 @@ backend/data/results/
 *.log
 .DS_Store
 dist/
-build/
+build/__pycache__/
+*.pyc
+backend/results/
+backend/uploads/
+engine/.env
+engine/users.json
+backend/data/

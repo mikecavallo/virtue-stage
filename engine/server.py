@@ -38,7 +38,8 @@ USERS_FILE = Path(__file__).parent / "users.json"
 UPLOAD_DIR.mkdir(exist_ok=True)
 OUTPUT_DIR.mkdir(exist_ok=True)
 
-SECRET = os.getenv('JWT_SECRET', 'virtuestage-dev-secret-change-me')
+# No hardcoded fallback: a public default secret would let anyone forge tokens.
+SECRET = os.getenv('JWT_SECRET') or os.urandom(32).hex()
 
 
 # ─── Simple Auth Helpers ───
@@ -228,8 +229,12 @@ class StagingHandler(BaseHTTPRequestHandler):
 
         elif path.startswith('/api/staging/image/'):
             filename = path.split('/')[-1]
-            # Search uploads, output, engine dir, and also do a glob for partial matches
-            for search_dir in [UPLOAD_DIR, OUTPUT_DIR, Path(__file__).parent]:
+            # Only serve image files from uploads/output. Never the engine dir itself,
+            # which holds .env (API keys) and users.json (password hashes).
+            if filename.startswith('.') or not filename.lower().endswith(('.jpg', '.jpeg', '.png', '.webp')):
+                self._json_response({'error': 'Image not found'}, 404)
+                return
+            for search_dir in [UPLOAD_DIR, OUTPUT_DIR]:
                 filepath = search_dir / filename
                 if filepath.exists():
                     self.send_response(200)
